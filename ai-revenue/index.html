@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RecoverAI — Autonomous AI Revenue Recovery Agent</title>
+  <meta name="description" content="Autonomous AI Revenue Recovery Command Center. Analyzes failed payments, predicts recovery probability with ML, orchestrates multi-agent recovery strategies, and automates personalized customer dunning.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+
+  <!-- Confetti Canvas for Recovery Celebrations -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-container">
+    
+    <!-- Top Header & Telemetry Bar -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">
+            RecoverAI
+            <span class="tag">Autonomous Agent v2.4</span>
+          </h1>
+          <p class="brand-subtitle">AI-Powered Revenue Leakage Prevention & Smart Recovery Orchestrator</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="telemetry-ticker">
+          <div id="telemetry-pulse" class="pulse-indicator"></div>
+          <span id="telemetry-text">Agent Orchestrator Online</span>
+        </div>
+
+        <button id="btn-stream-toggle" class="btn btn-secondary btn-sm" title="Toggle Live Failure Simulation Stream">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span id="stream-btn-text">Pause Stream</span>
+        </button>
+
+        <button id="btn-sound-toggle" class="btn btn-outline btn-sm" title="Toggle Sound Chimes">
+          <svg id="sound-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span id="sound-btn-text">Audio On</span>
+        </button>
+
+        <button id="btn-open-rules" class="btn btn-secondary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 15h.01M12 9v2M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"/>
+          </svg>
+          Agent Policies
+        </button>
+
+        <button id="btn-inject-failure" class="btn btn-primary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Simulate Payment Failure
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Metric Ribbon -->
+    <section class="kpi-ribbon" aria-label="Key Revenue Recovery Metrics">
+      <div class="kpi-card" style="--kpi-accent: #f43f5e; --kpi-icon-bg: rgba(244, 63, 94, 0.12);">
+        <div class="kpi-header">
+          <span class="kpi-title">Revenue at Risk</span>
+          <div class="kpi-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpi-at-risk">$0</div>
+        <div class="kpi-subtext">
+          <span id="kpi-in-progress-count">0</span> transactions triaging
+        </div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: #10b981; --kpi-icon-bg: rgba(16, 185, 129, 0.12);">
+        <div class="kpi-header">
+          <span class="kpi-title">Recovered Revenue</span>
+          <div class="kpi-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpi-recovered" style="color: #10b981;">$0</div>
+        <div class="kpi-subtext">
+          <span class="positive" id="kpi-recovered-count">+0 accounts</span> recovered
+        </div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: #6366f1; --kpi-icon-bg: rgba(99, 102, 241, 0.12);">
+        <div class="kpi-header">
+          <span class="kpi-title">Recovery Success Rate</span>
+          <div class="kpi-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpi-recovery-rate">0%</div>
+        <div class="kpi-subtext">
+          <span class="positive">vs. 38%</span> baseline dunning
+        </div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: #06b6d4; --kpi-icon-bg: rgba(6, 182, 212, 0.12);">
+        <div class="kpi-header">
+          <span class="kpi-title">Projected Annual ARR Saved</span>
+          <div class="kpi-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpi-arr-saved">$0</div>
+        <div class="kpi-subtext">
+          Prevented voluntary churn
+        </div>
+      </div>
+
+      <div class="kpi-card" style="--kpi-accent: #a855f7; --kpi-icon-bg: rgba(168, 85, 247, 0.12);">
+        <div class="kpi-header">
+          <span class="kpi-title">Avg. Resolution Time</span>
+          <div class="kpi-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpi-avg-time">18m</div>
+        <div class="kpi-subtext">
+          Zero-touch automation
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Split Layout -->
+    <main class="dashboard-grid">
+      
+      <!-- Left Panel: Live Failed Payment Stream -->
+      <section class="panel" aria-label="Failed Payments Stream">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Failed Payment Stream</h2>
+            <span class="panel-count-badge" id="stream-count-badge">0 items</span>
+          </div>
+          <button id="btn-bulk-triage" class="btn btn-outline btn-sm" title="Run agent triage on all pending failures">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            Auto-Triage All
+          </button>
+        </div>
+
+        <div class="stream-filters">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="stream-search" class="search-input" placeholder="Search customer, bank, error, or ID...">
+          </div>
+
+          <div class="filter-pills" id="filter-pills-container">
+            <button class="filter-pill active" data-filter="ALL">All Failures</button>
+            <button class="filter-pill" data-filter="FAILED">Needs Triage</button>
+            <button class="filter-pill" data-filter="ACTIVE">Strategy Active</button>
+            <button class="filter-pill" data-filter="RECOVERED">Recovered</button>
+            <button class="filter-pill" data-filter="VIP">Enterprise VIP</button>
+          </div>
+        </div>
+
+        <!-- Transaction Cards Scrollable List -->
+        <div class="transaction-list" id="transaction-list-container">
+          <!-- Dynamically populated via app.js -->
+        </div>
+      </section>
+
+      <!-- Right Panel: Deep-Dive Autonomous AI Inspector -->
+      <section class="panel" id="inspector-container" aria-label="Autonomous AI Decision Inspector">
+        <!-- Dynamically rendered via app.js -->
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 1: Customer Communication Studio
+       ========================================================================== -->
+  <div id="modal-comm-studio" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary);">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          Customer Communication Studio
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modal-comm-studio">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="comm-tone-selector">
+          <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">AI Persona Tone:</span>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer;">
+            <input type="radio" name="comm-tone" value="empathetic" checked>
+            <span>Empathetic & Supportive</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; margin-left: 10px;">
+            <input type="radio" name="comm-tone" value="value_focused">
+            <span>VIP Value Reaffirmation</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; margin-left: 10px;">
+            <input type="radio" name="comm-tone" value="urgent">
+            <span>Direct & Urgent</span>
+          </label>
+        </div>
+
+        <div class="comm-tabs">
+          <button class="comm-tab-btn active" data-tab="whatsapp">WhatsApp Business</button>
+          <button class="comm-tab-btn" data-tab="email">Interactive Email</button>
+          <button class="comm-tab-btn" data-tab="sms">SMS Text</button>
+        </div>
+
+        <!-- Tab 1: WhatsApp Preview -->
+        <div id="comm-preview-whatsapp" class="comm-preview-content">
+          <div class="whatsapp-frame">
+            <div class="wa-header">
+              <div class="wa-avatar">R</div>
+              <div>
+                <div style="font-weight: 700; font-size: 13px; color: #e9edef;">RecoverAI Concierge</div>
+                <div style="font-size: 11px; color: #8696a0;">Official Verified Business</div>
+              </div>
+            </div>
+            <div class="wa-chat-bubble" id="wa-text-content">
+              <!-- Rendered via JS -->
+            </div>
+            <div class="wa-button-row">
+              <button class="wa-action-button" id="wa-preview-paylink-btn">
+                💳 Pay Now via 1-Click UPI / Card
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Email Preview -->
+        <div id="comm-preview-email" class="comm-preview-content" style="display: none;">
+          <div class="email-frame">
+            <div class="email-subject-line" id="email-subject-display"></div>
+            <div class="email-rendered-body" id="email-body-display"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: SMS Preview -->
+        <div id="comm-preview-sms" class="comm-preview-content" style="display: none;">
+          <div style="max-width: 380px; margin: 0 auto; background: var(--bg-surface-elevated); border: 1px solid var(--border-medium); border-radius: 16px; padding: 18px;">
+            <div style="font-size: 11px; color: var(--text-muted); text-align: center; margin-bottom: 12px;">SMS Message • Today</div>
+            <div id="sms-text-display" style="background: #2563eb; color: #fff; padding: 12px 16px; border-radius: 18px; font-size: 13px; line-height: 1.5;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="modal-comm-studio">Close</button>
+        <button id="btn-dispatch-comm" class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+          Dispatch Message to Customer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: Simulated Customer Checkout Sandbox
+       ========================================================================== -->
+  <div id="modal-customer-checkout" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #38bdf8;">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+            <line x1="1" y1="10" x2="23" y2="10"></line>
+          </svg>
+          Simulated Customer Payment Sandbox
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modal-customer-checkout">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="checkout-sandbox">
+          <div class="checkout-header">
+            <div>
+              <div style="font-size: 12px; color: var(--text-secondary);" id="checkout-customer-company">Zenith Corp</div>
+              <div style="font-weight: 700; font-size: 16px; color: #fff;" id="checkout-plan-name">Enterprise Subscription Renewal</div>
+            </div>
+            <div class="checkout-amount-tag" id="checkout-amount-display">$2,499.00</div>
+          </div>
+
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 18px;">
+            Simulating customer payment page after clicking the 1-click recovery link. Choose how the customer completes recovery:
+          </p>
+
+          <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+            <label style="flex: 1; background: var(--bg-surface); border: 1px solid var(--border-medium); border-radius: 8px; padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+              <input type="radio" name="checkout-method" value="card" checked>
+              <div>
+                <div style="font-weight: 700; font-size: 13px;">Update Card / Expiry</div>
+                <div style="font-size: 11px; color: var(--text-muted);">Visa / Mastercard / Amex</div>
+              </div>
+            </label>
+
+            <label style="flex: 1; background: var(--bg-surface); border: 1px solid var(--border-medium); border-radius: 8px; padding: 12px; cursor: pointer; display: flex; align-items: center; gap: 10px;">
+              <input type="radio" name="checkout-method" value="upi">
+              <div>
+                <div style="font-weight: 700; font-size: 13px;">Instant UPI AutoPay</div>
+                <div style="font-size: 11px; color: var(--text-muted);">GPay / PhonePe / Paytm</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Card Form View -->
+          <div id="checkout-card-form">
+            <div class="checkout-form-group">
+              <label class="checkout-label">Cardholder Name</label>
+              <input type="text" id="checkout-card-name" class="checkout-input" value="Aarav Mehta">
+            </div>
+
+            <div class="checkout-form-group">
+              <label class="checkout-label">Card Number</label>
+              <div class="card-input-row">
+                <input type="text" id="checkout-card-number" class="checkout-input" value="4532 •••• •••• 9482" style="font-family: var(--font-mono);">
+                <input type="text" id="checkout-card-exp" class="checkout-input" value="09/29" placeholder="MM/YY" style="font-family: var(--font-mono);">
+                <input type="text" id="checkout-card-cvv" class="checkout-input" value="882" placeholder="CVV" style="font-family: var(--font-mono);">
+              </div>
+            </div>
+          </div>
+
+          <!-- UPI Form View -->
+          <div id="checkout-upi-form" style="display: none;">
+            <div class="checkout-form-group">
+              <label class="checkout-label">Virtual Payment Address (VPA / UPI ID)</label>
+              <input type="text" id="checkout-upi-id" class="checkout-input" value="customer@okhdfcbank" style="font-family: var(--font-mono);">
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="modal-customer-checkout">Cancel</button>
+        <button id="btn-submit-customer-recovery" class="btn btn-success">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Authorize & Settle Payment
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: Manual Payment Failure Injector
+       ========================================================================== -->
+  <div id="modal-inject-failure" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-danger);">
+            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          Inject Synthetic Payment Failure Scenario
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modal-inject-failure">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="checkout-form-group">
+          <label class="checkout-label">Target Customer Persona</label>
+          <select id="inject-customer-select" class="checkout-input">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+
+        <div class="checkout-form-group">
+          <label class="checkout-label">Failure Root Cause</label>
+          <select id="inject-reason-select" class="checkout-input">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+          <div class="checkout-form-group">
+            <label class="checkout-label">Transaction Amount</label>
+            <input type="number" id="inject-amount-input" class="checkout-input" value="3499">
+          </div>
+          <div class="checkout-form-group">
+            <label class="checkout-label">Currency</label>
+            <select id="inject-currency-select" class="checkout-input">
+              <option value="INR">INR (₹)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="modal-inject-failure">Cancel</button>
+        <button id="btn-submit-inject-failure" class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Inject & Trigger Agent Pipeline
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 4: Autonomous Policy & Rules Engine Configurator
+       ========================================================================== -->
+  <div id="modal-rules" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary-light);">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Autonomous Recovery Policy & Rules Engine
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modal-rules">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+          Define how the autonomous multi-agent system prioritizes recovery strategies, timings, and grace periods:
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          
+          <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-medium); border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 700; font-size: 13px; color: #fff;">Silent Auto-Retry on Transient Bank Downtime</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Automatically hold and retry gateway timeouts without sending noisy customer emails.</div>
+            </div>
+            <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #6366f1;">
+          </div>
+
+          <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-medium); border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 700; font-size: 13px; color: #fff;">VIP Grace Period Lock (LTV > $50,000)</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Automatically grant 7-day immunity from account suspension while concierge outreach is engaged.</div>
+            </div>
+            <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #6366f1;">
+          </div>
+
+          <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-medium); border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 700; font-size: 13px; color: #fff;">WhatsApp Priority for UPI AutoPay Failures</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Route UPI payment failures instantly to WhatsApp 1-Click PayLink for maximum 15-minute recovery speed.</div>
+            </div>
+            <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #6366f1;">
+          </div>
+
+          <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-medium); border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 700; font-size: 13px; color: #fff;">Salary Cycle Timing Alignment</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Schedule insufficient fund retries to align with 1st or 30th payroll batch settlement windows.</div>
+            </div>
+            <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #6366f1;">
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="modal-rules">Save Active Policies</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript App Controller -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
